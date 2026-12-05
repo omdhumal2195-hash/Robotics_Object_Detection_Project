@@ -1,0 +1,56 @@
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+
+# Tools / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Jupyter / temporary files
+.ipynb_checkpoints/
+tmp/
+temp/
+
+# Dataset caches and large archives
+*.cache
+labels.cache
+*.zip
+*.tar.gz
+bdd100k/
+BDD100K/
+
+# Ignore datasets (keep source code only)
+/dataset/
+/Robotics-Object-Detection-1/
+
+# Ignore training checkpoints except models folder
+**/weights/last.pt
+
+# Ultralytics auto-downloaded base weights
+/yolov8n.pt
+/yolov8s.pt
+/yolov8m.pt
+/yolov8l.pt
+/yolov8x.pt
+
+# Training runs and generated outputs
+/runs/
+/outputs/
+
+# Ignore temporary Python files
+*.pyc
+__pycache__/
