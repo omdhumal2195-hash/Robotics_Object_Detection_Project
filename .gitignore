@@ -58,3 +58,6 @@ __pycache__/
 # Old model backups
 models/*_old*
 models/*_backup*
+
+# Local camera calibration image
+/calibration.jpg

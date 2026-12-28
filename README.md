@@ -241,10 +241,10 @@ The annotated output image is saved to the specified path. If no output path is 
 Run the unit tests:
 
 ```powershell
-python -m unittest discover -s tests -v
+python -m pytest tests/ -v
 ```
 
-**Previously recorded test status:** 13 tests passed.
+**Test status:** 13 tests passed using pytest.
 
 ## Project Structure
 
