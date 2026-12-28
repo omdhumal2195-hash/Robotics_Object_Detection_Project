@@ -108,25 +108,55 @@ Assumed object widths:
 | Barrier | 1.00 m |
 | Stop Sign | 0.75 m |
 
-The default focal length is 800 pixels. This is a placeholder assumption and is not an actual camera-calibrated value.
+### Camera Focal-Length Calibration
 
-### Sample Distance Estimation Result
+The calibration utility was used to estimate the camera focal length using reference measurements.
 
-A sample image was processed using the trained model.
+Command:
+
+```powershell
+python calibrate.py --distance 0.5 --width 0.09 --bbox-width 569
+```
+
+Output:
+
+```text
+Estimated focal length: 3161.11 pixels
+Use this value with main.py --focal-length
+```
+
+Estimated focal length: **3161.11 pixels**.
+
+This value is based on the supplied reference measurements and camera setup. It is not a universal focal length for every camera or resolution.
+
+### Calibrated Distance Estimation Test
+
+The calibrated focal length was supplied to the detection program:
+
+```powershell
+python main.py --source "dataset\images\test\cone_mb_test_00003.jpg" --weights "models\best.pt" --confidence 0.50 --focal-length 3161.11 --output "runs\detect\cone_calibrated.jpg"
+```
+
+Recorded detection result:
 
 | Parameter | Result |
 |---|---:|
-| Detected Object | Barrier |
-| Confidence | 60.26% |
-| Estimated Distance | 39.35 m |
-| Detected Objects | 1 |
+| Detected Object | Cone |
+| Confidence | 52.24% |
+| Bounding Box | [324.7, 139.4, 512.0, 512.0] |
+| Focal Length | 3161.11 px |
+| Estimated Distance | **5.06 m** |
+| Objects Detected | 1 |
 
 Annotated output:
 
-`runs/detect/distance_test.jpg`
+`runs/detect/cone_calibrated.jpg`
 
-Distance outputs are approximate. Reliable real-world robotics navigation requires camera calibration and accurate object dimensions.
+The model detected one cone and estimated its distance as 5.06 m using the supplied focal length.
 
+This is an estimated distance, not a ground-truth measurement. Further validation against physically measured distances is required to determine real-world estimation accuracy.
+
+Distance outputs are approximate and depend on camera calibration, accurate object dimensions, and bounding-box quality.
 ## Edge Optimization
 
 The trained PyTorch model was exported to ONNX FP32 and dynamically quantized to INT8 using ONNX Runtime.
@@ -282,7 +312,7 @@ Robotics_Object_Detection_Project/
 
 - Improve cone and barrier detection performance.
 - Collect more representative training images.
-- Perform real-camera focal length calibration.
+- Validate the calibrated focal length and distance estimates against physically measured distances under different camera conditions.
 - Use accurate real-world object dimensions.
 - Investigate quantization methods that preserve accuracy and improve CPU performance.
 - Benchmark on edge hardware such as NVIDIA Jetson.
