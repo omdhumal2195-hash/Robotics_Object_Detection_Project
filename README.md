@@ -8,17 +8,18 @@ This project uses a custom-trained YOLOv8n model to detect three navigation-rela
 - Barrier
 - Stop Sign
 
-It also estimates approximate object distance using monocular camera geometry and explores ONNX and INT8 optimization for CPU inference.
+It also estimates approximate object distance using monocular camera geometry and explores ONNX FP32 and INT8 quantization for CPU inference optimization.
 
 ## Features
 
 - YOLOv8n transfer learning on a custom 3-class dataset
 - Object detection with bounding boxes and confidence scores
 - Geometry-based approximate distance estimation
-- Test dataset evaluation
+- Independent test dataset evaluation
 - ONNX FP32 model export
 - Dynamic INT8 quantization
 - CPU inference benchmarking
+- GPU benchmarking using Google Colab Tesla T4
 - Modular Python implementation
 - Unit testing
 
@@ -34,7 +35,7 @@ It also estimates approximate object distance using monocular camera geometry an
 
 ## Dataset
 
-The custom dataset contains 2,218 images:
+The custom dataset contains 2,218 images.
 
 | Split | Images |
 |---|---:|
@@ -109,32 +110,92 @@ Assumed object widths:
 
 The default focal length is 800 pixels. This is a placeholder assumption and is not an actual camera-calibrated value.
 
+### Sample Distance Estimation Result
+
+A sample image was processed using the trained model.
+
+| Parameter | Result |
+|---|---:|
+| Detected Object | Barrier |
+| Confidence | 60.26% |
+| Estimated Distance | 39.35 m |
+| Detected Objects | 1 |
+
+Annotated output:
+
+`runs/detect/distance_test.jpg`
+
 Distance outputs are approximate. Reliable real-world robotics navigation requires camera calibration and accurate object dimensions.
 
 ## Edge Optimization
 
 The trained PyTorch model was exported to ONNX FP32 and dynamically quantized to INT8 using ONNX Runtime.
 
-### CPU Benchmark Results
+### Model Size Comparison
+
+| Model | Format | Size |
+|---|---|---:|
+| best.pt | PyTorch FP32 | 6.17 MB |
+| best.onnx | ONNX FP32 | 12.09 MB |
+| best_int8.onnx | ONNX Dynamic INT8 | 3.23 MB |
+
+Dynamic INT8 quantization reduced the ONNX model size by approximately 73.3% compared with FP32 ONNX.
+
+### ONNX Test Evaluation
+
+Both ONNX models were evaluated on the same 322-image test dataset.
+
+| Metric | ONNX FP32 | ONNX INT8 |
+|---|---:|---:|
+| Precision | 66.01% | 62.60% |
+| Recall | 55.88% | 47.27% |
+| mAP50 | 57.33% | 50.06% |
+| mAP50-95 | 37.70% | 33.63% |
+
+INT8 quantization reduced model size but also reduced detection accuracy.
+
+### CPU Inference Benchmark
 
 Hardware: Intel Core i7-7500U @ 2.70 GHz  
-Benchmark: 30 iterations using the same sample image.
+Runtime: ONNX Runtime CPUExecutionProvider  
+Input: Synthetic tensor of shape 1 × 3 × 416 × 416  
+Method: 10 warm-up iterations followed by 100 measured inference iterations.
 
-| Model | Format | Size | CPU FPS |
-|---|---|---:|---:|
-| best.pt | PyTorch FP32 | 6.17 MB | 15.72 |
-| best.onnx | ONNX FP32 | 12.09 MB | 16.11 |
-| best_int8.onnx | ONNX Dynamic INT8 | 3.23 MB | 1.67 |
+| Model | Average Inference | FPS |
+|---|---:|---:|
+| ONNX FP32 | 35.53 ms | 28.15 |
+| ONNX Dynamic INT8 | 484.40 ms | 2.06 |
+
+These measurements represent inference-only performance with synthetic input. They do not represent the complete image or video processing pipeline.
+
+### GPU Benchmark
+
+GPU benchmarking was performed separately using Google Colab with a Tesla T4 GPU.
+
+Benchmark configuration:
+- Image size: 640
+- Warm-up iterations: 5
+- Measured iterations: 30
+- CPU and GPU models benchmarked separately
+
+| Execution Device | FPS |
+|---|---:|
+| Google Colab CPU | 7.71 |
+| NVIDIA Tesla T4 GPU | 85.47 |
+
+The Tesla T4 achieved approximately 11.09 times the FPS of the Colab CPU in this benchmark.
+
+These GPU results belong to the Colab environment and should not be directly compared with the laptop ONNX benchmark because the hardware, input size, and benchmark setup differ.
 
 ### Optimization Observations
 
-- ONNX FP32 achieved a small speed improvement over PyTorch FP32.
-- Dynamic INT8 reduced the model size considerably.
+- ONNX FP32 provides a compact inference deployment format, although its file size is larger than the PyTorch checkpoint.
+- Dynamic INT8 reduced model size by approximately 73.3%.
 - INT8 inference was slower on the available CPU.
-- INT8 inference was tested using the project pipeline.
-- GPU benchmarking was not performed because CUDA-compatible GPU hardware was unavailable.
+- INT8 also showed a reduction in detection accuracy.
+- The Tesla T4 GPU benchmark demonstrated substantially higher throughput than the Colab CPU benchmark.
 
-The benchmark results show a trade-off between model size and inference speed.
+The results demonstrate the trade-off between model size, inference speed, and detection accuracy.
 
 ## Installation
 
@@ -167,7 +228,13 @@ Run inference using ONNX INT8:
 python main.py --source samples/traffic_cones_sample.jpg --weights models/best_int8.onnx
 ```
 
-The annotated output image is saved in the `outputs/` directory by default.
+Specify a custom output path:
+
+```powershell
+python main.py --source samples/traffic_cones_sample.jpg --weights models/best.pt --output runs/detect/distance_test.jpg
+```
+
+The annotated output image is saved to the specified path. If no output path is provided, the application uses its default output location.
 
 ## Unit Tests
 
@@ -177,7 +244,7 @@ Run the unit tests:
 python -m unittest discover -s tests -v
 ```
 
-**Test status:** 13 tests passed.
+**Previously recorded test status:** 13 tests passed.
 
 ## Project Structure
 
@@ -216,10 +283,13 @@ Robotics_Object_Detection_Project/
 - Improve cone and barrier detection performance.
 - Collect more representative training images.
 - Perform real-camera focal length calibration.
-- Evaluate quantization accuracy across the complete test dataset.
-- Benchmark on GPU or edge hardware such as NVIDIA Jetson.
+- Use accurate real-world object dimensions.
+- Investigate quantization methods that preserve accuracy and improve CPU performance.
+- Benchmark on edge hardware such as NVIDIA Jetson.
 - Explore pruning and additional lightweight inference methods.
 
 ## Conclusion
 
-This project demonstrates custom YOLOv8 transfer learning, object detection, geometry-based approximate distance estimation, and CPU-side model optimization experiments. The evaluation results also demonstrate the trade-offs between model size, inference speed, and detection performance.
+This project demonstrates custom YOLOv8 transfer learning, navigation-related object detection, geometry-based approximate distance estimation, ONNX export, INT8 quantization, and CPU/GPU benchmarking.
+
+The evaluation results demonstrate the trade-offs between model size, inference speed, and detection accuracy. The project also highlights the importance of camera calibration and hardware-specific benchmarking for practical robotics applications.

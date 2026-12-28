@@ -54,3 +54,7 @@ BDD100K/
 # Ignore temporary Python files
 *.pyc
 __pycache__/
+
+# Old model backups
+models/*_old*
+models/*_backup*
