@@ -293,3 +293,19 @@ Robotics_Object_Detection_Project/
 This project demonstrates custom YOLOv8 transfer learning, navigation-related object detection, geometry-based approximate distance estimation, ONNX export, INT8 quantization, and CPU/GPU benchmarking.
 
 The evaluation results demonstrate the trade-offs between model size, inference speed, and detection accuracy. The project also highlights the importance of camera calibration and hardware-specific benchmarking for practical robotics applications.
+## Dataset Download
+
+The complete custom YOLOv8 dataset is available in GitHub Releases.
+
+**[Download Dataset v1.0.0](https://github.com/omdhumal2195-hash/Robotics_Object_Detection_Project/releases/download/v1.0.0/dataset_release.zip)**
+
+- Total Images: 2,218
+- Train: 1,545
+- Validation: 351
+- Test: 322
+- Classes: barrier, cone, stop_sign
+- Format: YOLO
+
+**SHA256:**
+`5F2F530D00A502AD38EDBB5572577E4A380670DF53CEC29222067467816B0AE7`
+
