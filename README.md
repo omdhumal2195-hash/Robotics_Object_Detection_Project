@@ -339,3 +339,9 @@ The complete custom YOLOv8 dataset is available in GitHub Releases.
 **SHA256:**
 `5F2F530D00A502AD38EDBB5572577E4A380670DF53CEC29222067467816B0AE7`
 
+## Contact
+
+- **Name:** Om Ravindra Dhumal
+- **Phone:** 7822878172
+- **Email:** omdhumal2195@gmail.com
+- **GitHub:** [omdhumal2195-hash](https://github.com/omdhumal2195-hash)
