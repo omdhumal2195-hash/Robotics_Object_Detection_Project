@@ -1,3 +1,4 @@
+
 """Run robotics object detection on an image.
 
 Examples:
@@ -20,7 +21,7 @@ def main():
         help="YOLO weights (.pt or .onnx). Default: models/best.pt if present, else yolov8n.pt",
     )
     parser.add_argument("--confidence", type=float, default=0.25, help="Detection confidence (0-1)")
-    parser.add_argument("--focal-length", type=float, default=800.0,
+    parser.add_argument("--focal-length", type=float, default=3161.11,
                         help="Calibrated focal length in pixels")
     parser.add_argument("--output", default="outputs/result.jpg", help="Output image path")
     args = parser.parse_args()
